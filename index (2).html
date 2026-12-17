@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snakes &amp; Ladders Math Quest</title>
+<meta name="claude:search" content="A snakes and ladders board game for 2nd grade kids with logic math. The child types their name, answers a number pattern, odd or even, bigger or smaller, missing number or story puzzle to earn each dice roll, and races a robot to square 30. Jungle adventure theme with wood and parchment panels, a stone path board with ladders and snakes, confetti when the child wins.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg1:#3FB36B; --bg2:#0F5A3A; --paper:#FBEFCF; --paper2:#F2DDA8; --ink:#3B2410; --wood:#7A4A21; --woodd:#4A2C12;
+  --yellow:#FFC93C; --green:#1E8E4E; --coral:#D7263D; --blue:#1F7A4D; --orange:#D9731A;
+  --c1:#FFF1C9; --c2:#CDE8A8;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg1:#145236;--bg2:#06180F}
+}
+:root[data-theme="dark"]{--bg1:#145236;--bg2:#06180F}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:'Baloo 2','Trebuchet MS',system-ui,sans-serif;
+  background:radial-gradient(ellipse at 50% -10%,rgba(255,236,140,.55),transparent 60%),
+             radial-gradient(circle at 10% 100%,rgba(0,0,0,.25),transparent 45%),
+             linear-gradient(170deg,var(--bg1),var(--bg2));
+  background-attachment:fixed;display:flex;align-items:center;justify-content:center;padding:14px;overflow-x:hidden}
+.deco{position:fixed;font-size:2.6rem;pointer-events:none;user-select:none;opacity:.9}
+.d1{top:3%;left:3%}.d2{top:5%;right:4%}.d3{bottom:4%;left:4%}.d4{bottom:6%;right:4%}.d5{top:45%;left:1%}.d6{top:38%;right:1%}
+@media (prefers-reduced-motion:no-preference){
+  .deco{animation:sway 5s ease-in-out infinite}.d2{animation-delay:-1.5s}.d3{animation-delay:-3s}.d4{animation-delay:-2s}.d5{animation-delay:-4s}.d6{animation-delay:-.7s}
+  .pop{animation:pop .55s ease}
+}
+@keyframes sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.card{position:relative;z-index:2;width:100%;max-width:560px;background:var(--paper);border:10px solid var(--wood);outline:4px solid var(--woodd);border-radius:26px;
+  box-shadow:0 12px 0 var(--woodd),0 22px 30px rgba(0,0,0,.35);padding:18px 14px 18px;text-align:center}
+h1{font-size:2.2rem;margin:4px 0 6px;line-height:1.05;font-weight:800}
+.logo{color:var(--green)}.logo span{display:block;color:var(--orange);font-size:1.5rem}
+.mascot{font-size:4.2rem;margin:0;line-height:1}
+.bubble{display:inline-block;background:var(--paper2);border:3px solid var(--wood);border-radius:20px;padding:6px 16px;font-size:1.15rem;font-weight:600;margin:8px 0 14px}
+input{width:100%;font:inherit;font-size:1.5rem;text-align:center;padding:10px;border-radius:16px;border:4px solid var(--wood);background:#fff;color:var(--ink);margin-bottom:14px}
+input:focus,button:focus-visible{outline:4px solid var(--yellow);outline-offset:2px}
+button{font:inherit;font-weight:800;font-size:1.3rem;border:3px solid var(--woodd);border-radius:16px;padding:8px 20px;cursor:pointer;color:#fff;background:var(--green);box-shadow:0 5px 0 var(--woodd)}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--woodd)}
+.go{background:var(--yellow);color:var(--ink);width:100%;font-size:1.7rem}
+.rules{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 14px;font-size:.95rem;font-weight:600}
+.rules span{background:var(--paper2);border:2px solid var(--wood);padding:2px 11px;border-radius:12px}
+.hide{display:none}
+.warn{min-height:1.6rem;font-weight:700;color:var(--coral);margin:10px 0 0}
+
+.board{position:relative;aspect-ratio:6/5;width:100%;border:7px solid var(--wood);outline:3px solid var(--woodd);border-radius:12px;overflow:hidden;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,1fr);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.cell{position:relative;font-weight:800;font-size:clamp(.7rem,3vw,1rem);text-align:left;padding:2px 5px;color:#5A3A1A;border:1px solid rgba(90,58,26,.25)}
+.cell.a{background:var(--c1)}.cell.b{background:var(--c2)}
+.cell.fin{background:var(--yellow);color:var(--ink)}
+.cell.fin::after{content:"🏁";position:absolute;right:4px;bottom:2px;font-size:clamp(1rem,5vw,1.6rem)}
+.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tok{position:absolute;transform:translate(-50%,-50%);font-size:clamp(1.3rem,6vw,2.1rem);line-height:1;transition:left .28s ease,top .28s ease;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
+.who{display:flex;justify-content:space-between;gap:8px;font-weight:800;margin:0 0 8px;font-size:1rem}
+.who>span{background:var(--wood);color:var(--paper);border:3px solid var(--woodd);padding:0 12px;border-radius:12px;flex:1}
+
+.panel{margin-top:12px;background:var(--paper2);border:4px solid var(--wood);border-radius:18px;padding:10px 10px 12px}
+.say{font-weight:800;font-size:1.1rem;min-height:1.6rem;margin:0 0 4px}
+.kind{font-size:.95rem;font-weight:700;color:var(--orange);margin:0}
+.q{font-size:1.7rem;font-weight:800;margin:2px 0 10px;line-height:1.2}
+.q b{display:inline-block;min-width:2.4rem;border-radius:12px;background:var(--yellow);color:var(--ink);padding:0 8px;border:3px dashed var(--wood)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{font-size:1.9rem;padding:4px 0}
+.opts button:nth-child(1){background:#2A6FDB}.opts button:nth-child(2){background:#8E44AD}
+.opts button:nth-child(3){background:var(--yellow);color:var(--ink)}.opts button:nth-child(4){background:#1B8FA0}
+.opts button.right{background:var(--green);color:#fff}.opts button.wrong{background:var(--coral);color:#fff}
+.opts button:disabled{cursor:default}
+.opts button:disabled:not(.right):not(.wrong){opacity:.45}
+.dice{font-size:4.6rem;line-height:1;margin:0 0 6px}
+.roll{background:var(--green);font-size:1.7rem;width:100%}
+.big{font-size:5.5rem;margin:0;line-height:1.1}
+.name{color:var(--green);word-break:break-word}
+.note{font-size:1.2rem;margin:6px 0 16px}
+.conf{position:fixed;top:-20px;width:12px;height:18px;z-index:3;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<span class="deco d1">🌴</span><span class="deco d2">🦜</span><span class="deco d3">🌿</span><span class="deco d4">🍌</span><span class="deco d5">🌺</span><span class="deco d6">🦋</span>
+<main class="card">
+
+  <section id="s-start">
+    <p class="mascot">🐒</p>
+    <h1 class="logo">Jungle Snakes &amp; Ladders <span>Math Quest</span></h1>
+    <div class="bubble">Ooh ooh! What’s your name, explorer?</div>
+    <input id="name" type="text" maxlength="20" placeholder="Type your name" autocomplete="off" aria-label="Your name">
+    <div class="rules"><span>🧩 Solve a puzzle</span><span>🎲 Roll the dice</span><span>🏁 Race the robot to 30</span></div>
+    <button class="go" id="go">Start</button>
+    <p class="warn" id="warn"></p>
+  </section>
+
+  <section id="s-game" class="hide">
+    <div class="who"><span>🐯 <span id="pn"></span>: <span id="pp">1</span></span><span>🤖 Robo: <span id="cp">1</span></span></div>
+    <div class="board" id="board">
+      <svg class="lines" id="lines" viewBox="0 0 600 500" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="tok" id="t1">🐯</div>
+      <div class="tok" id="t2">🤖</div>
+    </div>
+    <div class="panel">
+      <p class="say" id="say" aria-live="polite"></p>
+      <div id="quiz">
+        <p class="kind" id="kind"></p>
+        <div class="q" id="q"></div>
+        <div class="opts" id="opts"></div>
+      </div>
+      <div id="rollbox" class="hide">
+        <div class="dice" id="dice">🎲</div>
+        <button class="roll" id="roll">Roll the dice!</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-end" class="hide">
+    <p class="big" id="emoji"></p>
+    <h1 id="title"></h1>
+    <p class="note" id="note"></p>
+    <button id="again">Play again</button>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var LAD={2:12,7:18,15:23,21:28}, SNK={14:4,19:9,25:16,29:20}, END=30;
+  var FACES=["⚀","⚁","⚂","⚃","⚄","⚅"], COLORS=["#FFD43B","#FF5A6E","#3E6BFF","#1FB872","#FF7AC6","#FF9F1C","#8E5CF0"];
+  var player="", pos=[1,1], q=null, busy=false, lastKind="";
+
+  function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(0,i),t=a[i];a[i]=a[j];a[j]=t}return a}
+  function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  function uniq(n,lo,hi){var s=[];while(s.length<n){var v=rnd(lo,hi);if(s.indexOf(v)<0)s.push(v)}return s}
+  function near(ans){var set=[ans],ds=shuffle([-10,10,-1,1,-2,2,-3,3,-5,5]),i=0;while(set.length<4&&i<ds.length){var v=ans+ds[i++];if(v>=0&&set.indexOf(v)<0)set.push(v)}return shuffle(set)}
+
+  /* ---------- logic questions ---------- */
+  var GEN=[
+    function pattern(){
+      var step=[2,3,5,10][rnd(0,3)],down=Math.random()<.3,idx=rnd(1,4),seq=[],i;
+      var start=down?step*rnd(9,12):step*rnd(0,3);
+      for(i=0;i<5;i++)seq.push(down?start-step*i:start+step*i);
+      var ans=seq[idx];seq[idx]="<b>?</b>";
+      return {k:"Find the pattern",t:seq.join(", "),ans:ans,opts:near(ans)};
+    },
+    function parity(){
+      var even=Math.random()<.5,ns=uniq(4,10,49),i;
+      var want=ns.slice(),pick=null;
+      for(i=0;i<4;i++){ns[i]=ns[i]-(ns[i]%2===(even?0:1)?0:1)+ (even?0:0)}
+      // build: 1 correct, 3 wrong
+      var good=uniq(1,10,49)[0];if((good%2===0)!==even)good++;
+      var bad=[];while(bad.length<3){var b=rnd(10,49);if((b%2===0)===even)b++;if(b!==good&&bad.indexOf(b)<0&&b<=50)bad.push(b)}
+      return {k:"Odd or even?",t:"Which number is <b>"+(even?"EVEN":"ODD")+"</b>?",ans:good,opts:shuffle(bad.concat(good))};
+    },
+    function size(){
+      var big=Math.random()<.5,ns=uniq(4,11,99).sort(function(a,b){return a-b});
+      return {k:"Bigger or smaller?",t:"Which number is the <b>"+(big?"BIGGEST":"SMALLEST")+"</b>?",ans:big?ns[3]:ns[0],opts:shuffle(ns.slice())};
+    },
+    function story(){
+      var plus=Math.random()<.5,e=["🍎","🎈","⭐","🍪"][rnd(0,3)],a,b;
+      if(plus){a=rnd(6,12);b=rnd(4,8);return {k:"Story puzzle",t:player+" has "+a+" "+e+". A friend gives "+b+" more. How many now?",ans:a+b,opts:near(a+b)}}
+      a=rnd(12,20);b=rnd(4,9);return {k:"Story puzzle",t:player+" has "+a+" "+e+". "+b+" are gone. How many are left?",ans:a-b,opts:near(a-b)};
+    },
+    function missing(){
+      var a,b;
+      if(Math.random()<.5){a=rnd(5,14);b=rnd(4,12);return {k:"Missing number",t:"<b>?</b> + "+b+" = "+(a+b),ans:a,opts:near(a)}}
+      a=rnd(14,25);b=rnd(5,12);return {k:"Missing number",t:a+" − <b>?</b> = "+(a-b),ans:b,opts:near(b)};
+    },
+    function bond(){
+      var t=Math.random()<.5?10:20,a=t===10?rnd(1,9):rnd(11,19);
+      return {k:"Make "+t,t:a+" + <b>?</b> = "+t,ans:t-a,opts:near(t-a)};
+    },
+    function neighbor(){
+      var n=rnd(21,89),m=rnd(0,2);
+      if(m===0)return {k:"Number neighbors",t:"Which number comes just <b>AFTER</b> "+n+"?",ans:n+1,opts:near(n+1)};
+      if(m===1)return {k:"Number neighbors",t:"Which number comes just <b>BEFORE</b> "+n+"?",ans:n-1,opts:near(n-1)};
+      return {k:"Number neighbors",t:"Which number is <b>BETWEEN</b> "+(n-1)+" and "+(n+1)+"?",ans:n,opts:near(n)};
+    }
+  ];
+  function newQ(){
+    var g,x;
+    do{g=GEN[rnd(0,GEN.length-1)];x=g()}while(x.k===lastKind&&Math.random()<.8);
+    lastKind=x.k;return x;
+  }
+
+  /* ---------- board ---------- */
+  function C(n){var r=Math.floor((n-1)/6),c=r%2===0?(n-1)%6:5-(n-1)%6;return {x:(c+.5)*100,y:500-(r+.5)*100,r:r,c:c}}
+  function buildBoard(){
+    var b=$("board"),i;
+    Array.prototype.slice.call(b.querySelectorAll(".cell")).forEach(function(c){c.remove()});
+    var frag=document.createDocumentFragment();
+    for(var row=0;row<5;row++){
+      for(var col=0;col<6;col++){
+        var r=4-row,n=r*6+(r%2===0?col+1:6-col);
+        var d=document.createElement("div");
+        d.className="cell "+((r+col)%2?"a":"b")+(n===END?" fin":"");
+        d.textContent=n;frag.appendChild(d);
+      }
+    }
+    b.insertBefore(frag,b.firstChild);
+    var s="",k;
+    for(k in LAD)s+=ladder(+k,LAD[k]);
+    for(k in SNK)s+=snake(+k,SNK[k]);
+    $("lines").innerHTML=s;
+  }
+  function ladder(a,b){
+    var p=C(a),q=C(b),dx=q.x-p.x,dy=q.y-p.y,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy*12,ny=ux*12,s="",t;
+    s+='<line x1="'+(p.x+nx)+'" y1="'+(p.y+ny)+'" x2="'+(q.x+nx)+'" y2="'+(q.y+ny)+'" stroke="#8B5A2B" stroke-width="7" stroke-linecap="round"/>';
+    s+='<line x1="'+(p.x-nx)+'" y1="'+(p.y-ny)+'" x2="'+(q.x-nx)+'" y2="'+(q.y-ny)+'" stroke="#8B5A2B" stroke-width="7" stroke-linecap="round"/>';
+    for(t=26;t<L-14;t+=30){var cx=p.x+ux*t,cy=p.y+uy*t;
+      s+='<line x1="'+(cx+nx)+'" y1="'+(cy+ny)+'" x2="'+(cx-nx)+'" y2="'+(cy-ny)+'" stroke="#E2A65A" stroke-width="6" stroke-linecap="round"/>'}
+    return s;
+  }
+  function snake(a,b){
+    var p=C(a),q=C(b),dx=q.x-p.x,dy=q.y-p.y,L=Math.hypot(dx,dy),nx=-dy/L*42,ny=dx/L*42;
+    var d='M'+p.x+' '+p.y+' C'+(p.x+dx*.33+nx)+' '+(p.y+dy*.33+ny)+' '+(p.x+dx*.66-nx)+' '+(p.y+dy*.66-ny)+' '+q.x+' '+q.y;
+    return '<path d="'+d+'" fill="none" stroke="#2DBE60" stroke-width="15" stroke-linecap="round"/>'+
+           '<path d="'+d+'" fill="none" stroke="#17803F" stroke-width="5" stroke-dasharray="3 16" stroke-linecap="round"/>'+
+           '<circle cx="'+p.x+'" cy="'+p.y+'" r="17" fill="#17803F"/>'+
+           '<circle cx="'+(p.x-6)+'" cy="'+(p.y-5)+'" r="5" fill="#fff"/><circle cx="'+(p.x+6)+'" cy="'+(p.y-5)+'" r="5" fill="#fff"/>'+
+           '<circle cx="'+(p.x-6)+'" cy="'+(p.y-4)+'" r="2.2" fill="#000"/><circle cx="'+(p.x+6)+'" cy="'+(p.y-4)+'" r="2.2" fill="#000"/>'+
+           '<path d="M'+(p.x-5)+' '+(p.y+7)+' q5 5 10 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+  }
+  function place(i){
+    var c=C(pos[i]);
+    var t=$("t"+(i+1));
+    t.style.left=(c.x/6)+"%";t.style.top=(c.y/5)+"%";
+    t.style.marginLeft=(i===0?"-3.2%":"3.2%");
+    $(i===0?"pp":"cp").textContent=pos[i];
+  }
+  function say(t,c){var s=$("say");s.textContent=t;s.style.color=c||"var(--ink)"}
+
+  /* ---------- turn flow ---------- */
+  function showQuiz(){
+    busy=false;
+    $("rollbox").classList.add("hide");$("quiz").classList.remove("hide");
+    q=newQ();
+    say("Your turn, "+player+"! Solve it to roll.");
+    $("kind").textContent=q.k;$("q").innerHTML=q.t;
+    var box=$("opts");box.innerHTML="";
+    q.opts.forEach(function(v){
+      var b=document.createElement("button");b.textContent=v;b.onclick=function(){answer(b,v)};box.appendChild(b);
+    });
+  }
+  function answer(btn,v){
+    if(busy)return;busy=true;
+    var ok=v===q.ans;
+    Array.prototype.forEach.call($("opts").children,function(b){b.disabled=true;if(Number(b.textContent)===q.ans)b.classList.add("right")});
+    if(ok){
+      say("🐒 Correct! Time to roll!","var(--green)");
+      setTimeout(function(){$("quiz").classList.add("hide");$("rollbox").classList.remove("hide");$("dice").textContent="🎲";busy=false},900);
+    }else{
+      btn.classList.add("wrong");
+      say("Oops! The answer is "+q.ans+". No roll this time.","var(--coral)");
+      setTimeout(function(){robotTurn()},1900);
+    }
+  }
+  async function rollDice(i){
+    var n=rnd(1,6),d=$("dice");
+    for(var k=0;k<9;k++){d.textContent=FACES[rnd(0,5)];await sleep(70)}
+    d.textContent=FACES[n-1];await sleep(350);
+    return n;
+  }
+  async function move(i,n){
+    for(var s=0;s<n&&pos[i]<END;s++){pos[i]++;place(i);await sleep(260)}
+    if(LAD[pos[i]]){say(i===0?"🪜 A ladder! Climb up!":"🪜 Robo climbs a ladder!","var(--green)");await sleep(600);pos[i]=LAD[pos[i]];place(i);await sleep(700)}
+    else if(SNK[pos[i]]){say(i===0?"🐍 Oh no, a snake! Slide down!":"🐍 Robo slides down a snake!","var(--coral)");await sleep(600);pos[i]=SNK[pos[i]];place(i);await sleep(700)}
+    return pos[i]>=END;
+  }
+  async function playerRoll(){
+    if(busy)return;busy=true;
+    $("roll").disabled=true;
+    var n=await rollDice(0);
+    say("You rolled "+n+"!");
+    await sleep(300);
+    var won=await move(0,n);
+    $("roll").disabled=false;
+    if(won)return finish(true);
+    await robotTurn(true);
+  }
+  async function robotTurn(){
+    busy=true;
+    $("quiz").classList.add("hide");$("rollbox").classList.remove("hide");$("roll").classList.add("hide");
+    say("🤖 Robo is rolling...");
+    await sleep(700);
+    var n=await rollDice(1);
+    say("🤖 Robo rolled "+n+"!");await sleep(400);
+    var won=await move(1,n);
+    $("roll").classList.remove("hide");
+    if(won)return finish(false);
+    showQuiz();
+  }
+
+  /* ---------- end ---------- */
+  function confetti(){
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    for(var i=0;i<70;i++){
+      var s=document.createElement("span");s.className="conf";
+      s.style.left=rnd(0,100)+"vw";s.style.background=COLORS[rnd(0,6)];
+      s.style.animationDuration=(2+Math.random()*2.5)+"s";s.style.animationDelay=(Math.random()*1.2)+"s";
+      document.body.appendChild(s);
+      setTimeout((function(el){return function(){el.remove()}})(s),6000);
+    }
+  }
+  function finish(win){
+    $("s-game").classList.add("hide");$("s-end").classList.remove("hide");
+    $("emoji").textContent=win?"🏆":"🤖";$("emoji").className="big pop";
+    var t=$("title");t.textContent="";
+    t.appendChild(document.createTextNode(win?"Congratulations, ":"Good try, "));
+    var s=document.createElement("span");s.className="name";s.textContent=player;t.appendChild(s);
+    t.appendChild(document.createTextNode("!"));
+    $("note").textContent=win?"You reached square 30 first. You are a Math Star! 🌟":"Robo got to 30 first. Play again and beat the robot!";
+    if(win)confetti();
+  }
+
+  function start(){
+    var n=$("name").value.trim();
+    if(!n){$("warn").textContent="Please type your name first.";$("name").focus();return}
+    player=n;pos=[1,1];lastKind="";
+    $("pn").textContent=n;
+    $("s-start").classList.add("hide");$("s-end").classList.add("hide");$("s-game").classList.remove("hide");
+    buildBoard();place(0);place(1);$("roll").classList.remove("hide");$("roll").disabled=false;
+    showQuiz();
+  }
+  $("go").onclick=start;
+  $("name").addEventListener("keydown",function(e){if(e.key==="Enter")start()});
+  $("roll").onclick=playerRoll;
+  $("again").onclick=function(){$("name").value="";$("warn").textContent="";$("s-end").classList.add("hide");$("s-start").classList.remove("hide");$("name").focus()};
+})();
+</script>
+</body>
+</html>
